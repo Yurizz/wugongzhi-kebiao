@@ -1,0 +1,82 @@
+name: 🐞 提交 Bug
+description: 报告一个使用中遇到的问题，帮助我们定位并修复
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量把信息填完整，信息越全定位越快。
+
+        ⚠️ 提交前请注意：**不要在截图或日志里暴露自己的学号、姓名、密码**，敏感信息请打码。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出问题的页面
+      description: 这个问题发生在哪个页面？
+      options:
+        - 登录页
+        - 当日课表
+        - 本周课表
+        - 我的页面
+        - 上课提醒通知
+        - 其他 / 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 发生了什么？和你预期的有什么不同？
+      placeholder: 例如：切到第 16 周后，周三的课显示在了周四的位置。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 怎样操作可以稳定复现这个问题？
+      placeholder: |
+        1. 打开 App 并登录
+        2. 点击顶部「>」切到下一周
+        3. 观察周三那一列
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App 版本
+      description: 在「我的」页面或系统设置的应用信息里可以看到
+      placeholder: 例如 v1.7
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 手机型号与系统版本
+      placeholder: 例如 小米 13 / Android 14
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图或日志
+      description: 可以直接把图片拖进这个输入框；如有崩溃日志也请一并附上
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认事项
+      options:
+        - label: 我已经搜索过现有 Issue，确认没有人报过同样的问题
+          required: true
+        - label: 截图和日志中不包含我的学号、姓名、密码等隐私信息
+          required: true

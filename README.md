@@ -226,6 +226,20 @@ keyPassword=******
 
 ---
 
+## 反馈与建议
+
+遇到问题或有改进想法，欢迎提 Issue：
+
+| 入口 | 说明 |
+|---|---|
+| 🐞 [提交 Bug](https://github.com/Yurizz/wugongzhi-kebiao/issues/new?template=bug_report.yml) | 按模板填写，附上版本号、机型、复现步骤 |
+| 💡 [功能建议](https://github.com/Yurizz/wugongzhi-kebiao/issues/new) | 想要什么功能、解决什么场景 |
+| 📦 [下载最新版](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest) | 安装包与更新记录 |
+
+提交时请**不要截图你的姓名、学号、密码**，敏感信息记得打码。
+
+---
+
 ## 免责声明
 
 1. 本项目为**个人学习与技术实践**作品，与武汉工程职业技术学院官方无关，不代表学校立场。

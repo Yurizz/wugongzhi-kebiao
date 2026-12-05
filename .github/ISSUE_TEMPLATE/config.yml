@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 使用说明与常见问题
+    url: https://github.com/Yurizz/wugongzhi-kebiao#常见问题
+    about: 登录失败、提醒不响等问题，先看这里
+  - name: 📦 下载最新版本
+    url: https://github.com/Yurizz/wugongzhi-kebiao/releases/latest
+    about: 安装包都在 Releases 页面
