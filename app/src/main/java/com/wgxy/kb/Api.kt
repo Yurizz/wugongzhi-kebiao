@@ -104,7 +104,13 @@ class WgxyApi(private val ctx: Context) {
     ) = withContext(Dispatchers.IO) {
         reset()
 
-        // --- ① aTrust 网关 ---
+        // --- ⓪ 入口判定：能直连就先跳网关（校园网 / 校园卡 / 校内 IP） ---
+        onStep("正在检测网络环境…")
+        val direct = isDirectReachable()
+        if (direct) onStep("检测到校园网络，跳过 VPN 登录")
+
+        // --- ① aTrust 网关（仅在无法直连时进行） ---
+        if (!direct) {
         onStep("正在连接 VPN 网关…")
         val cfgRaw = get(
             "${Endpoints.AT}/passport/v1/public/authConfig?${Endpoints.Q}&needTicket=1",
@@ -175,9 +181,10 @@ class WgxyApi(private val ctx: Context) {
         if (check.optInt("code", -1) != 0) {
             throw LoginFailedException("VPN 认证失败：${check.optString("message")}")
         }
+        }
 
         // --- ② 打通各子域代理 ---
-        onStep("正在打通校园代理…")
+        onStep(if (direct) "正在连接教务系统…" else "正在打通校园代理…")
         runCatching { get("${Endpoints.MJW}/") }
         runCatching { get("${Endpoints.SSO}/") }
 
@@ -211,6 +218,33 @@ class WgxyApi(private val ctx: Context) {
         val tk = Regex("token=([A-Za-z0-9._\\-]+)").find(ssoHtml)?.groupValues?.get(1)
             ?: throw LoginFailedException("教务单点登录失败（未拿到 token）")
         token = tk
+    }
+
+    /**
+     * 探测能否不经过 VPN 网关直接访问教务系统。
+     * 校园网 / 校园卡 / 校内 IP 白名单下通常可以，此时无需登录 aTrust。
+     */
+    private fun isDirectReachable(): Boolean {
+        return try {
+            val probe = client.newBuilder()
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .connectTimeout(3, TimeUnit.SECONDS)
+                .readTimeout(3, TimeUnit.SECONDS)
+                .callTimeout(5, TimeUnit.SECONDS)
+                .build()
+            val req = Request.Builder()
+                .url("${Endpoints.MJW}/serverconfig.json?sf_request_type=ajax")
+                .header("Accept", "application/json")
+                .get()
+                .build()
+            probe.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                resp.code == 200 && body.trimStart().startsWith("{") && !body.contains("aTrust")
+            }
+        } catch (e: Exception) {
+            false
+        }
     }
 
     // ---------------- 元信息 ----------------
