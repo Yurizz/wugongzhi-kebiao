@@ -34,6 +34,23 @@
 
 ---
 
+## 下载安装
+
+[![Release](https://img.shields.io/github/v/release/Yurizz/wugongzhi-kebiao?label=最新版本)](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest)
+
+👉 **直接下载**：[Releases 页面](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest) → 下载 `wugongzhi-kebiao-v1.7.apk`
+
+安装步骤：
+
+1. 下载 APK 到手机
+2. 系统会提示「未知来源应用」，允许安装
+3. 打开 App，填入校园 VPN 账号密码 + 学号密码
+4. 登录成功后即可查看课表
+
+> 安装包已使用 R8 混淆与资源压缩，大小约 0.87 MB，无需联网下载额外组件。
+
+---
+
 ## 功能介绍
 
 ### 三页结构
