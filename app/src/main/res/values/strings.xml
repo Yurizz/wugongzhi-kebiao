@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">武工职院课表</string>
+    <string name="login_title">登录</string>
+    <string name="vpn_section">① 校园 VPN（班级账号）</string>
+    <string name="cas_section">② 统一身份认证（个人账号）</string>
+    <string name="vpn_user_hint">VPN 账号</string>
+    <string name="vpn_pass_hint">VPN 密码</string>
+    <string name="cas_user_hint">学号</string>
+    <string name="cas_pass_hint">密码</string>
+    <string name="remember">记住账号密码</string>
+    <string name="do_login">登录并同步</string>
+    <string name="refresh">刷新</string>
+    <string name="logout">退出登录</string>
+    <string name="week_fmt">第 %1$d 周</string>
+    <string name="settings">设置</string>
+</resources>

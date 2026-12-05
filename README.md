@@ -1,0 +1,192 @@
+# 武工职院课表 · WgxyKb
+
+> 一个为武汉工程职业技术学院定制的轻量安卓课表 App。
+> 直接对接学校教务系统，一次登录，原生渲染，启动即看。
+
+<p align="center">
+  <img src="docs/screenshots/week15.png" width="240" alt="本周课表" />
+  <img src="docs/screenshots/today.png" width="240" alt="当日课表" />
+  <img src="docs/screenshots/profile.png" width="240" alt="个人信息" />
+</p>
+
+---
+
+## 项目简介
+
+学校现有的课表只能通过手机浏览器访问，每次都要重新登录校园 VPN、再点进教务系统，页面重、加载慢、没有提醒。
+
+本项目把这条链路（**深信服 aTrust 网关 → 统一身份认证 CAS → 正方教务系统**）在 App 内一次性完成，之后直接读取教务系统的课表接口，用原生 UI 渲染，启动即可查看当天与本周课程。
+
+工程为个人学习实践项目，代码量小、结构清晰，适合作为 Android 网络请求 / 自定义 View / 手势交互的参考案例。
+
+---
+
+## 功能介绍
+
+### 三页结构
+
+| 页面 | 说明 |
+|---|---|
+| **当日** | 以时间轴展示今天：上午 / 下午分段，连续空课合并显示（如「第 5-8 节 空闲」），每节课显示时间、节次、教室、教师，并标注「未开始 / 进行中 / 已结束」 |
+| **本周** | 左侧固定 1–8 节课次列，右侧 7 天可横向滑动；第 4、5 节之间为午休分界；整屏刚好放下 8 节课，无需上下滚动；顶部可切换周次与刷新 |
+| **我的** | 展示姓名、学号、班级、专业、学院、年级，以及退出登录 |
+
+### 细节功能
+
+- **底部液态玻璃导航**：悬浮胶囊 + 半透明渐变 + 描边；点按或**左右拖动**均可切换页面，高光跟随手指移动，松手吸附最近项
+- **课程配色**：同一门课在任何周次都是同一颜色，同一周内不同课程颜色互不重复（16 色自动分配并本地持久化）
+- **上课提醒**：每节课右侧可单独开启铃铛，上课前 10 分钟推送通知（课程名 + 教室 + 教师）；默认关闭，且仅对当天该节课有效
+- **会话自动续期**：网关会话约 10 分钟过期，App 启动时自动检测并用保存的账号静默重登
+- **离线可看**：课表按「学期 + 周次」缓存到本地，断网时仍可查看已加载过的周次
+- **按周拉取**：课表接口按周返回，切到哪周拉哪周，避免教室 / 教师信息错位
+
+### 界面截图
+
+| 登录 | 本周课表 | 当日课表 |
+|---|---|---|
+| ![登录](docs/screenshots/login.png) | ![本周](docs/screenshots/week15.png) | ![当日](docs/screenshots/today.png) |
+
+| 课程详情 | 不同周次同课同色 |
+|---|---|
+| ![详情](docs/screenshots/detail.png) | ![第16周](docs/screenshots/week16.png) |
+
+> 截图中的人名与学号已做脱敏处理。
+
+---
+
+## 技术栈
+
+| 类别 | 选型 |
+|---|---|
+| 语言 | Kotlin |
+| 构建 | Gradle 8.7 + AGP 8.5.2 |
+| 最低版本 | Android 7.0（API 24） |
+| 目标版本 | Android 14（API 34） |
+| 网络 | OkHttp 4.12（自定义 CookieJar 持久化） |
+| 异步 | Kotlin Coroutines |
+| UI | 原生 View + Canvas 自绘（无第三方 UI 框架） |
+| 数据解析 | `org.json` |
+| 打包 | R8 混淆 + 资源压缩，APK 约 0.87 MB |
+
+---
+
+## 运行环境
+
+- **JDK** 17
+- **Android SDK** Platform 34 / Build-Tools 34.0.0
+- **Android Studio** Hedgehog (2023.1.1) 及以上，或命令行 Gradle 8.7
+
+---
+
+## 安装与运行
+
+### 1. 克隆
+
+```bash
+git clone <your-repo-url>
+cd wgxy-kb
+```
+
+### 2. 配置 SDK 路径
+
+在项目根目录新建 `local.properties`（该文件已在 `.gitignore` 中）：
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
+
+### 3. 构建
+
+```bash
+# Debug
+./gradlew assembleDebug
+# Release（需自备签名，见下）
+./gradlew assembleRelease
+```
+
+产物路径：`app/build/outputs/apk/debug/app-debug.apk`
+
+### 4. 安装
+
+```bash
+adb install -r app-debug.apk
+```
+
+也可将 APK 传输到手机手动安装（需允许「未知来源」）。
+
+### 5. 关于 Release 签名
+
+项目**不包含**签名文件。若要构建 Release，请在根目录创建 `keystore.properties`：
+
+```properties
+storeFile=your.jks
+storePassword=******
+keyAlias=your_alias
+keyPassword=******
+```
+
+`keystore.properties` 与 `*.jks` 均已被 `.gitignore` 排除。
+
+---
+
+## 项目结构
+
+```
+.
+├── app
+│   ├── build.gradle.kts          # 模块构建脚本（R8 / 资源压缩 / 签名）
+│   ├── proguard-rules.pro        # 混淆规则
+│   └── src/main
+│       ├── AndroidManifest.xml
+│       ├── java/com/wgxy/kb
+│       │   ├── Api.kt            # 三层认证 + 课表 / 个人信息接口
+│       │   ├── Store.kt          # Cookie 持久化、账号存储、按周缓存
+│       │   ├── Models.kt         # 数据模型
+│       │   ├── TimetableSpec.kt  # 8 节课时间表与「时间→节次」映射
+│       │   ├── CourseColors.kt   # 课程配色分配
+│       │   ├── WeekGridView.kt   # 周课表网格（Canvas 自绘）
+│       │   ├── PeriodColumnView.kt # 左侧节次列
+│       │   ├── Reminders.kt      # 提醒存储 / AlarmManager / 通知
+│       │   ├── LoginActivity.kt  # 登录页
+│       │   ├── MainActivity.kt   # 三页容器 + 底栏手势
+│       │   └── Signature.kt      # 构建信息
+│       └── res                     # 布局、样式、图标
+├── docs/screenshots              # 界面截图
+├── build.gradle.kts              # 根构建脚本
+├── settings.gradle.kts
+├── gradle.properties
+├── gradlew / gradlew.bat         # Gradle Wrapper
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 开发计划
+
+- [x] 三页结构（当日 / 本周 / 我的）
+- [x] 按周拉取与本地缓存
+- [x] 课程同色系、异课异色
+- [x] 上课前 10 分钟提醒
+- [x] 底栏点按 + 拖动交互
+- [x] R8 混淆与资源压缩
+- [ ] 桌面小部件（显示下一节课）
+- [ ] 多学期课表切换
+- [ ] 考试安排、成绩查询
+- [ ] 深色 / 浅色主题切换
+
+---
+
+## 免责声明
+
+1. 本项目为**个人学习与技术实践**作品，与武汉工程职业技术学院官方无关，不代表学校立场。
+2. App 仅作为客户端访问学校已对学生开放的系统，**不提供任何数据源**，也不存储、上传用户数据至第三方服务器。
+3. 账号密码仅保存在用户设备本地（应用私有目录），不会外传；请勿在他人设备上勾选「记住账号密码」。
+4. 请合理使用，遵守学校网络与信息系统管理规定，**不得用于爬取、批量导出或商业用途**。
+5. 使用本软件产生的任何后果由使用者自行承担。
+
+---
+
+## License
+
+[MIT](LICENSE)
