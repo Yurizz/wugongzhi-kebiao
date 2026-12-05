@@ -26,7 +26,7 @@
 | 项目名称 | 武工职课程表（WgxyKb） |
 | 适用学校 | 武汉工程职业技术学院 |
 | 应用类型 | 工具类 · 课表查询 |
-| 当前版本 | v1.7（versionCode 7） |
+| 当前版本 | v1.8（versionCode 8） |
 | 安装包大小 | 约 0.87 MB（Release，含混淆压缩） |
 | 开发语言 | Kotlin |
 | 开源协议 | MIT |
@@ -38,7 +38,7 @@
 
 [![Release](https://img.shields.io/github/v/release/Yurizz/wugongzhi-kebiao?label=最新版本)](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest)
 
-👉 **直接下载**：[Releases 页面](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest) → 下载 `wugongzhi-kebiao-v1.7.apk`
+👉 **直接下载**：[Releases 页面](https://github.com/Yurizz/wugongzhi-kebiao/releases/latest) → 下载 `wugongzhi-kebiao-v1.8.apk`
 
 安装步骤：
 
