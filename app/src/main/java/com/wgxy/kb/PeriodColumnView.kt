@@ -27,7 +27,7 @@ class PeriodColumnView @JvmOverloads constructor(
     private val paintTime = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#6E7483"); textSize = dp(8.5f); textAlign = Paint.Align.CENTER
     }
-    private val paintBreak = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#101218") }
+    private val paintBreak = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2C2C2E") }
 
     fun setRowHeight(h: Float) {
         if (Math.abs(h - rowH) < 0.5f) return

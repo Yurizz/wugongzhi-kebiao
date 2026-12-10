@@ -7,11 +7,12 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import java.util.Calendar
 
-/** 右侧可横向滚动的 7 天课表 */
+/** 右侧可横向分页的 7 天课表（周末无课时只显示 5 天） */
 class WeekGridView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
 ) : View(context, attrs, defStyle) {
@@ -19,7 +20,7 @@ class WeekGridView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = v * density
 
-    private val colW = dp(62f)
+    private var colW = dp(62f)
     private var rowH = dp(84f)
     private val headerH = dp(52f)
     private val breakH = dp(24f)
@@ -29,6 +30,10 @@ class WeekGridView @JvmOverloads constructor(
     private var data: TimetableData? = null
     private var highlightToday = true
     private var colors: Map<String, Int> = emptyMap()
+
+    /** 本周显示几天：5（无周末课）或 7 */
+    private var days = 7
+
     var onCourseClick: ((CourseItem) -> Unit)? = null
 
     private val paintLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -54,18 +59,29 @@ class WeekGridView @JvmOverloads constructor(
     private val paintSub = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#A9A4C4"); textSize = dp(8.5f)
     }
-    private val paintBreak = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#101218") }
+    private val paintBreak = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2C2C2E") }
     private val paintBreakText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#5B616E"); textSize = dp(10f); textAlign = Paint.Align.CENTER
     }
     private val paintTri = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val hits = ArrayList<Pair<RectF, CourseItem>>()
+    private var downX = 0f
+    private var downY = 0f
 
     fun setData(d: TimetableData, isCurrentWeek: Boolean, colorMap: Map<String, Int>) {
         data = d
         highlightToday = isCurrentWeek
         colors = colorMap
+        // 周六周日都没课就只显示周一到周五
+        days = if (d.items.any { it.day >= 6 }) 7 else 5
+        requestLayout()
+        invalidate()
+    }
+
+    fun clearData() {
+        data = null
+        days = 7
         requestLayout()
         invalidate()
     }
@@ -85,45 +101,55 @@ class WeekGridView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension((colW * 7).toInt(), (headerH + rowH * 8 + breakH).toInt())
+        val contentH = (headerH + rowH * 8 + breakH).toInt()
+        // 放在 ViewPager2 里时高度由父容器给定
+        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(heightMeasureSpec)
+        } else {
+            contentH
+        }
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), h)
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         hits.clear()
         val d = data
+        // 用实际铺开的宽度算列宽，避免测量宽度与实际显示宽度不一致
+        if (width > 0) colW = width.toFloat() / days
         val names = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
         val today = todayIndex()
+        val gridW = colW * days
 
-        for (i in 0 until 7) {
+        for (i in 0 until days) {
             val cx = colW * i + colW / 2
             val isToday = highlightToday && i + 1 == today
             canvas.drawText(names[i], cx, dp(21f), if (isToday) paintHeadToday else paintHead)
-            if (d != null && d.dates.size >= 7) {
+            if (d != null && d.dates.size >= days) {
                 canvas.drawText(Dates.short(d.dates[i]), cx, dp(38f), if (isToday) paintDateToday else paintDate)
             }
         }
 
         val bottom = headerH + rowH * 8 + breakH
-        for (i in 0..7) {
+        for (i in 0..days) {
             val x = colW * i
             canvas.drawLine(x, headerH, x, bottom, paintLine)
         }
         var y = headerH
         for (p in TimetableSpec.periods) {
             if (p.index == 5) {
-                canvas.drawRect(0f, y, colW * 7, y + breakH, paintBreak)
-                canvas.drawText("午 休", colW * 3.5f, y + breakH * 0.7f, paintBreakText)
+                canvas.drawRect(0f, y, gridW, y + breakH, paintBreak)
+                canvas.drawText("午 休", gridW / 2, y + breakH * 0.7f, paintBreakText)
                 y += breakH
             }
-            canvas.drawLine(0f, y, colW * 7, y, paintLine)
+            canvas.drawLine(0f, y, gridW, y, paintLine)
             y += rowH
         }
-        canvas.drawLine(0f, y, colW * 7, y, paintLine)
+        canvas.drawLine(0f, y, gridW, y, paintLine)
 
         val items = d?.items ?: return
         for (item in items) {
-            if (item.day !in 1..7) continue
+            if (item.day !in 1..days) continue
             val (from, to) = TimetableSpec.span(item.startTime, item.endTime)
             val l = colW * (item.day - 1) + pad
             val r = colW * item.day - pad
@@ -150,17 +176,21 @@ class WeekGridView @JvmOverloads constructor(
             canvas.drawPath(path, paintTri)
             canvas.restore()
 
-            val tx = l + dp(5f)
-            var ty = t + dp(14f)
-            val maxW = r - l - dp(8f)
-            paintName.textSize = dp(10.5f)
-            wrap(item.name, paintName, maxW, 3).forEach { line ->
+            val tx = l + dp(4f)
+            var ty = t + dp(13f)
+            val maxW = r - l - dp(7f)
+            val small = colW < dp(54f)
+            val nameSize = if (small) dp(9f) else dp(10.5f)
+            val subSize = if (small) dp(7.5f) else dp(8.5f)
+            val lineH = nameSize * 1.25f
+            paintName.textSize = nameSize
+            wrap(prettyCourseName(item.name), paintName, maxW, if (small) 4 else 3).forEach { line ->
                 canvas.drawText(line, tx, ty, paintName)
-                ty += dp(12.5f)
+                ty += lineH
             }
-            paintSub.textSize = dp(8.5f)
+            paintSub.textSize = subSize
             canvas.drawText(ellipsize("@" + shortLocation(item.location), paintSub, maxW), tx, ty + dp(1f), paintSub)
-            canvas.drawText(ellipsize(item.teacher, paintSub, maxW), tx, ty + dp(13f), paintSub)
+            canvas.drawText(ellipsize(item.teacher, paintSub, maxW), tx, ty + subSize * 1.5f, paintSub)
 
             hits.add(rect to item)
         }
@@ -205,9 +235,19 @@ class WeekGridView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            hits.forEach { (rect, item) ->
-                if (rect.contains(event.x, event.y)) { onCourseClick?.invoke(item); return true }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+            }
+            MotionEvent.ACTION_UP -> {
+                val moved = kotlin.math.hypot(event.x - downX, event.y - downY)
+                // 拖动了就不算点击，避免滑动时误弹详情
+                if (moved < dp(10f)) {
+                    hits.forEach { (rect, item) ->
+                        if (rect.contains(event.x, event.y)) { onCourseClick?.invoke(item); return true }
+                    }
+                }
             }
         }
         return true

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">武工职院课表</string>
+    <string name="school_subtitle">武汉工程职业技术学院 · 教务系统</string>
     <string name="login_title">登录</string>
     <string name="vpn_section">① 校园 VPN（班级账号）</string>
     <string name="cas_section">② 统一身份认证（个人账号）</string>

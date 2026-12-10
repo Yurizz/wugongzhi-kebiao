@@ -24,7 +24,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="武汉工程职业技术学院 · 教务系统"
+            android:text="@string/school_subtitle"
             android:textColor="@color/text_dim"
             android:textSize="13sp" />
 

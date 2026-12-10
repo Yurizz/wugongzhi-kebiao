@@ -13,8 +13,19 @@ import androidx.core.app.NotificationCompat
 object Reminders {
     private const val SP = "reminders"
     const val CHANNEL = "class_reminder"
+    const val DEFAULT_LEAD = 10
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(SP, Context.MODE_PRIVATE)
+
+    /** 提前多少分钟提醒（用户可改） */
+    fun leadMinutes(ctx: Context): Int = prefs(ctx).getInt("lead_minutes", DEFAULT_LEAD)
+
+    fun setLeadMinutes(ctx: Context, minutes: Int) {
+        prefs(ctx).edit().putInt("lead_minutes", minutes).apply()
+    }
+
+    fun allKeys(ctx: Context): Map<String, Boolean> =
+        prefs(ctx).all.mapNotNull { (k, v) -> if (v is Boolean) k to v else null }.toMap()
 
     fun key(date: String, c: CourseItem) = "$date|${c.name}|${c.startTime}"
 
@@ -27,7 +38,7 @@ object Reminders {
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
             val ch = NotificationChannel(CHANNEL, "上课提醒", NotificationManager.IMPORTANCE_HIGH)
-            ch.description = "上课前 10 分钟提醒"
+            ch.description = "上课前提醒"
             ctx.getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
         }
     }

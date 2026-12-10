@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0B0C10</color>
+    <!-- 纯黑底：OLED 屏幕下该像素不发光 -->
+    <color name="bg">#000000</color>
     <color name="surface">#15171E</color>
     <color name="surface2">#1C1F28</color>
     <color name="text">#E8EAF0</color>

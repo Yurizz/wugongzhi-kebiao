@@ -19,32 +19,15 @@
             android:paddingTop="28dp"
             android:paddingEnd="20dp">
 
-            <FrameLayout
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_avatar">
-
-                <TextView
-                    android:id="@+id/tvAvatar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="林"
-                    android:textColor="#FFFFFF"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
             <TextView
                 android:id="@+id/tvName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="6dp"
                 android:gravity="center"
                 android:text="—"
                 android:textColor="@color/text"
-                android:textSize="22sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -107,10 +90,36 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btnLogout"
+                android:id="@+id/btnCheckUpdate"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="28dp"
+                android:background="@drawable/bg_card_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="检查更新"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="Bug 反馈"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_card_soft"
                 android:clickable="true"
                 android:focusable="true"

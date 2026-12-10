@@ -23,10 +23,10 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 
 object Endpoints {
-    const val AT = "https://vpn.wgxy.edu.cn"
-    const val MJW = "https://mjw.wgxy.edu.cn"
-    const val SSO = "https://sso.wgxy.edu.cn"
-    const val CAS_SERVICE = "https%3A%2F%2Fmy.wgxy.edu.cn%2F"
+    val AT: String get() = School.gatewayHost
+    val MJW: String get() = School.eduHost
+    val SSO: String get() = School.ssoHost
+    val CAS_SERVICE: String get() = School.casService
     const val Q = "clientType=SDPBrowserClient&platform=Windows&lang=zh-CN"
 }
 
@@ -105,9 +105,11 @@ class WgxyApi(private val ctx: Context) {
         reset()
 
         // --- ⓪ 入口判定：能直连就先跳网关（校园网 / 校园卡 / 校内 IP） ---
+        val noGateway = School.gatewayType == "none"
         onStep("正在检测网络环境…")
-        val direct = isDirectReachable()
-        if (direct) onStep("检测到校园网络，跳过 VPN 登录")
+        val direct = noGateway || isDirectReachable()
+        if (noGateway) onStep("无需 VPN，直连教务系统")
+        else if (direct) onStep("检测到校园网络，跳过 VPN 登录")
 
         // --- ① aTrust 网关（仅在无法直连时进行） ---
         if (!direct) {
@@ -214,7 +216,7 @@ class WgxyApi(private val ctx: Context) {
 
         // --- ④ 教务 SSO 换 token ---
         onStep("正在进入教务系统…")
-        val ssoHtml = get("${Endpoints.MJW}/njwhd/loginSso")
+        val ssoHtml = get("${Endpoints.MJW}${School.apiBase}/loginSso")
         val tk = Regex("token=([A-Za-z0-9._\\-]+)").find(ssoHtml)?.groupValues?.get(1)
             ?: throw LoginFailedException("教务单点登录失败（未拿到 token）")
         token = tk
@@ -234,7 +236,7 @@ class WgxyApi(private val ctx: Context) {
                 .callTimeout(5, TimeUnit.SECONDS)
                 .build()
             val req = Request.Builder()
-                .url("${Endpoints.MJW}/serverconfig.json?sf_request_type=ajax")
+                .url("${Endpoints.MJW}${School.directProbePath}")
                 .header("Accept", "application/json")
                 .get()
                 .build()
@@ -250,19 +252,19 @@ class WgxyApi(private val ctx: Context) {
     // ---------------- 元信息 ----------------
 
     suspend fun fetchMeta(): Meta = withContext(Dispatchers.IO) {
-        val termRaw = postWithToken("${Endpoints.MJW}/njwhd/currentTerm")
+        val termRaw = postWithToken("${Endpoints.MJW}${School.apiBase}/currentTerm")
         val term = runCatching {
             JSONObject(termRaw).getJSONArray("data").getJSONObject(0)
         }.getOrNull()
         val semesterId = term?.optString("semesterId").orEmpty()
         val semesterName = term?.optString("semesterName").orEmpty()
 
-        val weekRaw = postWithToken("${Endpoints.MJW}/njwhd/teachingWeek")
+        val weekRaw = postWithToken("${Endpoints.MJW}${School.apiBase}/teachingWeek")
         val wj = JSONObject(weekRaw)
         val nowWeek = wj.optInt("nowWeek", 1)
         val maxWeek = wj.optJSONArray("data")?.length() ?: 20
 
-        val jcmsRaw = postWithToken("${Endpoints.MJW}/njwhd/Get_sjkbms")
+        val jcmsRaw = postWithToken("${Endpoints.MJW}${School.apiBase}/Get_sjkbms")
         val jcmsId = runCatching {
             JSONObject(jcmsRaw).getJSONArray("data").getJSONObject(0).optString("kbjcmsid")
         }.getOrDefault("")
@@ -298,7 +300,7 @@ class WgxyApi(private val ctx: Context) {
     // ---------------- 某一周的课表 ----------------
 
     suspend fun fetchWeek(meta: Meta, week: Int): TimetableData = withContext(Dispatchers.IO) {
-        val url = "${Endpoints.MJW}/njwhd/student/curriculum" +
+        val url = "${Endpoints.MJW}${School.apiBase}/student/curriculum" +
                 "?xnxq01id=${URLEncoder.encode(meta.semesterId, "UTF-8")}" +
                 "&kbjcmsid=${URLEncoder.encode(meta.jcmsId, "UTF-8")}" +
                 "&week=$week"
@@ -315,7 +317,7 @@ class WgxyApi(private val ctx: Context) {
     // ---------------- 个人信息 ----------------
 
     suspend fun fetchProfile(): Profile = withContext(Dispatchers.IO) {
-        val raw = postWithToken("${Endpoints.MJW}/njwhd/student/my")
+        val raw = postWithToken("${Endpoints.MJW}${School.apiBase}/student/my")
         val root = JSONObject(raw)
         val o = root.getJSONArray("data").getJSONObject(0)
         Profile(
@@ -346,7 +348,7 @@ class WgxyApi(private val ctx: Context) {
                 .toSet()
             items.add(
                 CourseItem(
-                    name = o.optString("courseName"),
+                    name = prettyCourseName(o.optString("courseName")),
                     teacher = o.optString("teacherName"),
                     location = o.optString("location"),
                     day = day,
