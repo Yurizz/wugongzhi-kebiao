@@ -28,7 +28,7 @@ android {
             if (keystorePropsFile.exists()) {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile", "release.jks"))
                 storePassword = keystoreProps.getProperty("storePassword", "")
-                keyAlias = keystoreProps.getProperty("keyAlias", "wgxy")
+                keyAlias = keystoreProps.getProperty("keyAlias", "school")
                 keyPassword = keystoreProps.getProperty("keyPassword", "")
             }
         }

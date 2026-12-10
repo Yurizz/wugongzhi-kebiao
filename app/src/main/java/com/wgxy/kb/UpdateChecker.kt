@@ -13,8 +13,8 @@ import java.util.concurrent.TimeUnit
  */
 object UpdateChecker {
 
-    // 换成你自己的 Gitee 仓库即可
-    const val GITEE_OWNER = "Yurizz"
+    // Gitee 仓库，改这里就能换发布地址
+    const val GITEE_OWNER = "yuri4477"
     const val GITEE_REPO = "wugongzhi-kebiao"
 
     val releasesPage: String get() = "https://gitee.com/$GITEE_OWNER/$GITEE_REPO/releases"

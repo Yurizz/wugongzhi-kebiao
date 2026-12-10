@@ -804,6 +804,7 @@ class MainActivity : AppCompatActivity() {
                     ok.visibility = View.GONE
                 }
             } catch (e: Exception) {
+                android.util.Log.w("KBUPD", "check failed: ${e.javaClass.simpleName}: ${e.message}", e)
                 title.text = "检查失败"
                 subtitle.text = "连不上 Gitee，请稍后再试"
                 cancel.text = "关闭"
