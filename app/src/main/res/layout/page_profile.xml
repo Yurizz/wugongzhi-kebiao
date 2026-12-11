@@ -90,7 +90,7 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btnCheckUpdate"
+                android:id="@+id/btnAbout"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="28dp"
@@ -98,12 +98,12 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="检查更新"
+                android:text="检查更新 / Bug 反馈"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp" />
 
             <TextView
-                android:id="@+id/btnFeedback"
+                android:id="@+id/btnSecondClass"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="10dp"
@@ -111,7 +111,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="Bug 反馈"
+                android:text="跳转至第二课堂"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp" />
 

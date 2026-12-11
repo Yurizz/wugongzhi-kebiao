@@ -13,27 +13,27 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="Bug 反馈"
+        android:text="关于"
         android:textColor="#F2F2F7"
         android:textSize="21sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/fbEmail"
+        android:id="@+id/aboutVersion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:text="1844062337@qq.com"
+        android:text="武工职院课表"
         android:textColor="#8E8E93"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
         android:lineSpacingExtra="4dp"
-        android:text="发现问题请发邮件给我，尽量附上：\n· 出问题的页面和现象\n· 手机型号与系统版本\n· 如有截图更好"
+        android:text="遇到问题或想提建议，发邮件给我：\n1844062337@qq.com\n\n更新由 Gitee 发布，点下面按钮检查。"
         android:textColor="#C7C7CC"
         android:textSize="14sp" />
 
@@ -44,26 +44,26 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fbClose"
+            android:id="@+id/aboutCopy"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_secondary"
             android:gravity="center"
-            android:text="关闭"
+            android:text="复制邮箱"
             android:textColor="#F2F2F7"
             android:textSize="15sp" />
 
         <TextView
-            android:id="@+id/fbCopy"
+            android:id="@+id/aboutUpdate"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_primary"
             android:gravity="center"
-            android:text="复制邮箱"
+            android:text="检查更新"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:textStyle="bold" />

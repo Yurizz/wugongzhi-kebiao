@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** Bug 反馈邮箱 */
         const val FEEDBACK_EMAIL = "1844062337@qq.com"
+
+        /** 第二课堂 */
+        const val SECOND_CLASS_URL = "http://wgxy.cliv2.dongst.cn/"
     }
 
     private val api by lazy { WgxyApi(this) }
@@ -133,8 +136,10 @@ class MainActivity : AppCompatActivity() {
         setupBarTouch()
 
         pageProfile.findViewById<TextView>(R.id.btnLogout).setOnClickListener { confirmLogout() }
-        pageProfile.findViewById<TextView>(R.id.btnFeedback).setOnClickListener { showFeedbackDialog() }
-        pageProfile.findViewById<TextView>(R.id.btnCheckUpdate).setOnClickListener { checkUpdate() }
+        pageProfile.findViewById<TextView>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
+        pageProfile.findViewById<TextView>(R.id.btnSecondClass).setOnClickListener {
+            openUrl(SECOND_CLASS_URL)
+        }
 
         Reminders.ensureChannel(this)
         pageToday.findViewById<ImageView>(R.id.btnBellSettings).setOnClickListener { showLeadTimeDialog() }
@@ -756,14 +761,19 @@ class MainActivity : AppCompatActivity() {
         dlg.show()
     }
 
-    /** Bug 反馈入口 */
-    private fun showFeedbackDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_feedback, null)
+    /** 关于：版本、反馈邮箱、检查更新 */
+    private fun showAboutDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_about, null)
+        view.findViewById<TextView>(R.id.aboutVersion).text =
+            "武工职院课表 v${currentVersionName()}"
         val dlg = roundedDialog(view)
-        view.findViewById<TextView>(R.id.fbClose).setOnClickListener { dlg.dismiss() }
-        view.findViewById<TextView>(R.id.fbCopy).setOnClickListener {
+        view.findViewById<TextView>(R.id.aboutCopy).setOnClickListener {
             copyText(FEEDBACK_EMAIL)
             toast("邮箱已复制：$FEEDBACK_EMAIL")
+        }
+        view.findViewById<TextView>(R.id.aboutUpdate).setOnClickListener {
+            dlg.dismiss()
+            checkUpdate()
         }
         dlg.show()
     }
